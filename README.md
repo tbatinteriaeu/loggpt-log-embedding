@@ -79,6 +79,63 @@ This pipeline allows developers and DevOps teams to ask natural language questio
     cd loggpt-log-embedding
 ```
 
+## Running Kafka Locally
+
+A `docker-compose.yml` at the repo root starts a single-node Kafka broker (Apache Kafka 4.4.0, running in
+KRaft mode — no Zookeeper required) and automatically creates the `logs.raw` topic the app consumes from.
+
+### Start
+
+```bash
+docker compose up -d
+```
+
+This starts:
+- **kafka** — broker reachable at `localhost:9092` from the host, and `kafka:29092` from other containers on
+  the same Docker network.
+- **kafka-init-topics** — a one-shot container that waits for Kafka to be healthy, then creates the
+  `logs.raw` topic (matches `kafka.topics.logs-raw` in `application.yml`) and exits.
+
+Check it's up:
+```bash
+docker compose ps
+docker compose logs -f kafka
+```
+
+### Verify the topic exists
+
+```bash
+docker exec loggpt-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
+```
+
+### Produce a test message
+
+```bash
+docker exec -it loggpt-kafka /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic logs.raw
+```
+Paste a JSON `LogEvent` payload and press Enter, e.g.:
+```json
+{"timestamp":"2026-12-27T12:00:00Z","level":"ERROR","service":"checkout","message":"Payment failed","traceId":"abc123","spanId":"span1"}
+```
+
+### Run the app against local Kafka
+
+With Kafka running, set `OPENAI_API_KEY` and start the app — it defaults to `localhost:9092` via
+`KAFKA_BOOTSTRAP_SERVERS`:
+```bash
+export OPENAI_API_KEY=sk-...
+mvn spring-boot:run
+```
+
+### Stop
+
+```bash
+docker compose down
+```
+Add `-v` to also remove the Kafka data volume if one has accumulated state you want cleared.
+
+---
+
 ## Roadmap / TODO
 
 ### Retrieval
