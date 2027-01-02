@@ -136,6 +136,18 @@ Add `-v` to also remove the Kafka data volume if one has accumulated state you w
 
 ---
 
+## Running Qdrant Locally
+
+`docker compose up -d` also starts Qdrant (`localhost:6334` gRPC, used by the app; dashboard at
+http://localhost:6333/dashboard). Data is kept in the `qdrant-data` volume (`docker compose down -v` deletes it).
+Override the address with `QDRANT_HOST` / `QDRANT_PORT`.
+
+The app creates the `logs` collection at startup if it is missing, so it does not start without Qdrant.
+Each point's ID is a UUID derived from the log's fields. Storing the same log again logs a warning and
+overwrites the existing point.
+
+---
+
 ## Roadmap / TODO
 
 ### Retrieval

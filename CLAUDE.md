@@ -38,11 +38,13 @@ Run the app locally:
 mvn spring-boot:run
 ```
 
-Requires Java 25 and a running Kafka broker (`KAFKA_BOOTSTRAP_SERVERS`, default `localhost:9092`) plus an
+Requires Java 25 and a running Kafka broker (`KAFKA_BOOTSTRAP_SERVERS`, default `localhost:9092`), a running Qdrant
+(`QDRANT_HOST`/`QDRANT_PORT`, default `localhost:6334`), plus an
 `OPENAI_API_KEY` env var — the app fails to start without an OpenAI API key since the `EmbeddingModel` bean
 is created eagerly.
 
-`RawLogConsumerIntegrationTest` uses Testcontainers to spin up a real Kafka broker (`confluentinc/cp-kafka:7.6.0`),
+`RawLogConsumerIntegrationTest` uses Testcontainers to spin up a real Kafka broker (`confluentinc/cp-kafka:7.6.0`) and
+`QdrantEmbeddingAdapterIntegrationTest` does the same with Qdrant,
 so Docker must be running for `mvn test` to pass.
 
 ## Architecture
@@ -62,8 +64,9 @@ The code follows **hexagonal / ports-and-adapters architecture**, under `com.log
   wires a `JsonDeserializer<LogEvent>`-based consumer factory (trusts all packages for deserialization).
 - `adapter/out/openai` — `OpenAiEmbeddingAdapter` implements `EmbeddingGenerationPort` using Spring AI's
   `EmbeddingModel`.
-- `adapter/out/qdrant` — `QdrantEmbeddingAdapter` implements `LogEmbeddingPort`. **Currently a stub** — it
-  only logs the log event instead of writing to Qdrant; actual Qdrant persistence is not yet implemented.
+- `adapter/out/qdrant` — `QdrantEmbeddingAdapter` implements `LogEmbeddingPort`. It creates the collection at
+  startup if missing and upserts each log with a UUID derived from its fields, warning before it overwrites an
+  existing point. `QdrantConfig` wires the gRPC client.
 - `example` — `EmbeddingExample` is a standalone component demonstrating Spring AI `EmbeddingModel` usage
   patterns (single embed, batch embed, cosine similarity, nearest-match search). Not part of the production
   pipeline; kept as a reference/demo.
@@ -82,6 +85,5 @@ overrides Kafka settings for tests (embedded broker, `*-test` consumer group).
 This is an early-stage pipeline. Per the README roadmap, the following are explicitly **not yet implemented**:
 chunking strategy for multi-line/stack-trace logs, metadata filtering, hybrid (lexical + vector) search, a
 `/search` retrieval API, a relevance evaluation harness (golden set / recall@k / MRR), retry/DLQ handling,
-idempotency, batching, rate limiting, and observability metrics. The actual Qdrant write (`QdrantEmbeddingAdapter`)
-is a TODO stub. Keep this in mind when asked to build on or evaluate retrieval/search quality — the underlying
-storage and search capability doesn't exist yet.
+idempotency, batching, rate limiting, and observability metrics. Keep this in mind when asked to build on or evaluate retrieval/search quality — the underlying
+search capability doesn't exist yet.

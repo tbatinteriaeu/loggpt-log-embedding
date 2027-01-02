@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class OpenAiEmbeddingAdapter implements EmbeddingGenerationPort {
+class OpenAiEmbeddingAdapter implements EmbeddingGenerationPort {
 
     private final EmbeddingModel embeddingModel;
 

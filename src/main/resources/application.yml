@@ -21,6 +21,12 @@ kafka:
   topics:
     logs-raw: logs.raw
 
+qdrant:
+  host: ${QDRANT_HOST:localhost}
+  port: ${QDRANT_PORT:6334}
+  collection: logs
+  vector-size: 1536 # must match the embedding model (text-embedding-3-small)
+
 management:
   endpoints:
     web:

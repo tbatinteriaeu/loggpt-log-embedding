@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class LogEmbeddingService implements ProcessLogUseCase {
+class LogEmbeddingService implements ProcessLogUseCase {
 
     private final EmbeddingGenerationPort embeddingGenerationPort;
     private final LogEmbeddingPort logEmbeddingPort;

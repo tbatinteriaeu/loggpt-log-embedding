@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class RawLogConsumer {
+class RawLogConsumer {
 
     private final ProcessLogUseCase processLogUseCase;
 
@@ -22,7 +22,7 @@ public class RawLogConsumer {
             groupId = "${spring.kafka.consumer.group-id}",
             containerFactory = "kafkaListenerContainerFactory"
     )
-    public void consume(
+    void consume(
             ConsumerRecord<String, LogEvent> record,
             @Header(KafkaHeaders.RECEIVED_TOPIC) String topic,
             @Header(KafkaHeaders.RECEIVED_PARTITION) int partition,

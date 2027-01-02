@@ -1,6 +1,7 @@
 package com.loggpt.embedding.adapter.in.kafka;
 
 import com.loggpt.embedding.domain.model.LogEvent;
+import com.loggpt.embedding.domain.port.out.LogEmbeddingPort;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,6 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.KafkaContainer;
@@ -44,6 +46,9 @@ class RawLogConsumerIntegrationTest {
 
     @Autowired
     private KafkaTemplate<String, Object> kafkaTemplate;
+
+    @MockitoBean
+    private LogEmbeddingPort logEmbeddingPort; // this test covers Kafka only, not Qdrant
 
     @SpyBean
     private RawLogConsumer rawLogConsumer;
